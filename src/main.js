@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createBuilding } from './building.js';
 import { ParkingLot } from './parking.js';
+import { createCar, generatePlate, pickColor } from './car.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -60,6 +61,28 @@ function updatePuck(spot) {
 }
 
 lot.on('spotChanged', updatePuck);
+
+const carMeshes = new Map(); // spot.id -> Group
+
+lot.on('carAdded', ({ spot, car }) => {
+  // Generate visuals at add-time so the LPR event has real data
+  car.plate = generatePlate();
+  car.color = pickColor();
+  const mesh = createCar({ plate: car.plate, color: car.color });
+  mesh.position.set(spot.position.x, spot.position.y, spot.position.z);
+  mesh.rotation.y = spot.rotationY;
+  scene.add(mesh);
+  carMeshes.set(spot.id, mesh);
+});
+
+lot.on('carRemoved', ({ spot }) => {
+  const mesh = carMeshes.get(spot.id);
+  if (mesh) {
+    scene.remove(mesh);
+    mesh.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); });
+    carMeshes.delete(spot.id);
+  }
+});
 
 // TEMP: smoke test sensor updates (remove in Task 8)
 window.lot = lot;
