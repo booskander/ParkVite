@@ -3,6 +3,7 @@ import { createBuilding } from './building.js';
 import { ParkingLot } from './parking.js';
 import { createCar, generatePlate, pickColor } from './car.js';
 import { setupControls } from './controls.js';
+import { setupHUD } from './hud.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -87,8 +88,12 @@ lot.on('carRemoved', ({ spot }) => {
   }
 });
 
-// TEMP: smoke test sensor updates (remove in Task 8)
-window.lot = lot;
+setupHUD(lot, {
+  onReserve: () => {
+    // Filled in Task 9
+    console.log('reserve clicked');
+  },
+});
 
 // Resize
 window.addEventListener('resize', () => {
