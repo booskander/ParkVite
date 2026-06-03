@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createBuilding } from './building.js';
+import { ParkingLot } from './parking.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -35,6 +36,33 @@ scene.add(ground);
 
 const building = createBuilding({ floors: 3, spotsPerFloor: 24, floorHeight: 3 });
 scene.add(building);
+
+const lot = new ParkingLot({ floors: 3, spotsPerFloor: 24, floorHeight: 3 });
+
+const PUCK_FREE = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x14532d, emissiveIntensity: 0.85, roughness: 0.5 });
+const PUCK_OCCUPIED = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.85, roughness: 0.5 });
+const puckGeom = new THREE.CylinderGeometry(0.18, 0.18, 0.08, 16);
+const puckMeshes = new Map(); // spot.id -> Mesh
+
+for (const spot of lot.spots) {
+  const puck = new THREE.Mesh(puckGeom, PUCK_FREE);
+  // Puck sits at the head of the spot (nose-end of where the car parks):
+  // further from the lane, closer to the outer wall.
+  const headOffset = spot.position.z < 0 ? -2.0 : 2.0;
+  puck.position.set(spot.position.x, spot.position.y + 0.05, spot.position.z + headOffset);
+  scene.add(puck);
+  puckMeshes.set(spot.id, puck);
+}
+
+function updatePuck(spot) {
+  const mesh = puckMeshes.get(spot.id);
+  if (mesh) mesh.material = spot.isOccupied ? PUCK_OCCUPIED : PUCK_FREE;
+}
+
+lot.on('spotChanged', updatePuck);
+
+// TEMP: smoke test sensor updates (remove in Task 8)
+window.lot = lot;
 
 // Resize
 window.addEventListener('resize', () => {
