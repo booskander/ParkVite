@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createBuilding } from './building.js';
 import { ParkingLot } from './parking.js';
 import { createCar, generatePlate, pickColor } from './car.js';
+import { setupControls } from './controls.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -18,6 +19,8 @@ scene.fog = new THREE.Fog(0x14161c, 60, 180);
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 500);
 camera.position.set(-30, 6, 25);
 camera.lookAt(0, 3, 0);
+
+const { update: updateControls } = setupControls(camera, canvas);
 
 // Lighting
 const hemi = new THREE.HemisphereLight(0xc8d4ff, 0x1a1a22, 0.55);
@@ -98,6 +101,7 @@ window.addEventListener('resize', () => {
 const clock = new THREE.Clock();
 function tick() {
   const dt = clock.getDelta();
+  updateControls(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
