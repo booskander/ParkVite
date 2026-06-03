@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0c0d10; color: #e6e7eb; font-family: ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+canvas#scene { display: block; width: 100vw; height: 100vh; }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+#hud .panel { pointer-events: auto; background: rgba(15,16,20,0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 14px; }
+#hud .top-left { position: absolute; top: 16px; left: 16px; min-width: 220px; }
+#hud .top-left h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #9aa0aa; }
+#hud .floor-row { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; padding: 3px 0; font-size: 14px; }
+#hud .floor-row .count { color: #22c55e; }
+#hud .buttons { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+#hud .buttons button { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(30,32,40,0.85); color: #e6e7eb; cursor: pointer; }
+#hud .buttons button:hover { background: rgba(55,60,75,0.95); }
+#hud .lpr-log { position: absolute; top: 16px; right: 16px; width: 280px; max-height: 60vh; overflow: hidden; }
+#hud .lpr-log h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #9aa0aa; }
+#hud .lpr-entry { font-size: 12px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, monospace; }
+#hud .lpr-entry:first-of-type { border-top: none; }
+#lock-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8,9,12,0.72); backdrop-filter: blur(4px); transition: opacity 200ms; z-index: 10; }
+#lock-overlay.hidden { opacity: 0; pointer-events: none; }
+.lock-card { text-align: center; padding: 26px 36px; border-radius: 14px; background: rgba(20,22,28,0.85); border: 1px solid rgba(255,255,255,0.08); }
+.lock-card h1 { margin: 0 0 6px; font-size: 22px; }
+.lock-card .hint { color: #9aa0aa; font-size: 12px; margin-top: 10px; }
