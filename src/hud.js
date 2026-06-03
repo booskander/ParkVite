@@ -1,6 +1,6 @@
 const MAX_LOG = 5;
 
-export function setupHUD(lot, { onReserve } = {}) {
+export function setupHUD(lot, { onReserve, onMenuOpen, onMenuClose } = {}) {
   const root = document.getElementById('hud');
   root.innerHTML = `
     <div class="panel top-left" id="hud-floors">
@@ -10,17 +10,42 @@ export function setupHUD(lot, { onReserve } = {}) {
       <h2>LPR events</h2>
       <div class="entries"></div>
     </div>
-    <div class="buttons" id="hud-buttons">
-      <button data-action="add">+ Add car</button>
-      <button data-action="remove">– Remove last</button>
-      <button data-action="fill">Fill 50%</button>
-      <button data-action="empty">Empty all</button>
-      <button data-action="reserve">Reserve next free spot</button>
+    <div class="menu-hint" id="hud-menu-hint">Press <kbd>M</kbd> for controls</div>
+    <div class="menu-overlay hidden" id="hud-menu">
+      <div class="menu-card">
+        <div class="menu-head">
+          <h2>Controls</h2>
+          <button class="menu-close" data-menu="close" aria-label="Close">&times;</button>
+        </div>
+        <div class="menu-buttons" id="hud-buttons">
+          <button data-action="add">+ Add car</button>
+          <button data-action="remove">– Remove last</button>
+          <button data-action="fill">Fill 50%</button>
+          <button data-action="empty">Empty all</button>
+          <button data-action="reserve">Reserve next free spot</button>
+        </div>
+        <p class="menu-foot">Press <kbd>M</kbd> or <kbd>Esc</kbd> to close</p>
+      </div>
     </div>
   `;
 
   const floorsEl = document.getElementById('hud-floors');
   const entriesEl = root.querySelector('#hud-lpr .entries');
+  const menuEl = document.getElementById('hud-menu');
+  const hintEl = document.getElementById('hud-menu-hint');
+
+  let menuOpen = false;
+
+  function setMenu(open) {
+    if (open === menuOpen) return;
+    menuOpen = open;
+    menuEl.classList.toggle('hidden', !open);
+    hintEl.classList.toggle('hidden', open);
+    if (open) onMenuOpen?.();
+    else onMenuClose?.();
+  }
+
+  function toggleMenu() { setMenu(!menuOpen); }
 
   function renderFloors() {
     const counts = lot.freeCountByFloor();
@@ -62,5 +87,20 @@ export function setupHUD(lot, { onReserve } = {}) {
     }
   });
 
+  menuEl.addEventListener('click', (e) => {
+    if (e.target?.dataset?.menu === 'close' || e.target === menuEl) setMenu(false);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyM') {
+      e.preventDefault();
+      toggleMenu();
+    } else if (e.code === 'Escape' && menuOpen) {
+      setMenu(false);
+    }
+  });
+
   renderFloors();
+
+  return { toggleMenu, openMenu: () => setMenu(true), closeMenu: () => setMenu(false) };
 }

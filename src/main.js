@@ -22,7 +22,7 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 camera.position.set(-30, 6, 25);
 camera.lookAt(0, 3, 0);
 
-const { update: updateControls } = setupControls(camera, canvas);
+const { update: updateControls, controls } = setupControls(camera, canvas);
 
 // Lighting
 const hemi = new THREE.HemisphereLight(0xc8d4ff, 0x1a1a22, 0.55);
@@ -91,11 +91,19 @@ lot.on('carRemoved', ({ spot }) => {
 
 const guidance = new GuidanceSystem(scene);
 
+const lockOverlay = document.getElementById('lock-overlay');
 setupHUD(lot, {
   onReserve: () => {
     const spot = lot.findNearestFreeFromGate();
     if (!spot) return;
     guidance.showArrowsTo(spot);
+  },
+  onMenuOpen: () => {
+    controls.unlock();
+    lockOverlay?.classList.add('hidden');
+  },
+  onMenuClose: () => {
+    if (!controls.isLocked) lockOverlay?.classList.remove('hidden');
   },
 });
 
