@@ -4,6 +4,7 @@ import { ParkingLot } from './parking.js';
 import { createCar, generatePlate, pickColor } from './car.js';
 import { setupControls } from './controls.js';
 import { setupHUD } from './hud.js';
+import { GuidanceSystem } from './guidance.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -88,11 +89,21 @@ lot.on('carRemoved', ({ spot }) => {
   }
 });
 
+const guidance = new GuidanceSystem(scene);
+
 setupHUD(lot, {
   onReserve: () => {
-    // Filled in Task 9
-    console.log('reserve clicked');
+    const spot = lot.findNearestFreeFromGate();
+    if (!spot) return;
+    guidance.showArrowsTo(spot);
   },
+});
+
+// Clear guidance if the targeted spot gets filled
+lot.on('spotChanged', (spot) => {
+  if (guidance.targetSpotId === spot.id && spot.isOccupied) {
+    guidance.clear();
+  }
 });
 
 // Resize
@@ -107,6 +118,7 @@ const clock = new THREE.Clock();
 function tick() {
   const dt = clock.getDelta();
   updateControls(dt);
+  guidance.update(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
