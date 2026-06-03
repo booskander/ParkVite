@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(npx vite *)",
+      "PowerShell(New-Item *)",
+      "Bash(kill %1)",
+      "Bash(wait)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(git commit *)",
+      "Bash(git -C \"C:\\\\Users\\\\Skander\\\\entreprenariat\\\\threejs\" add src/controls.js src/main.js)",
+      "Bash(git -C \"C:\\\\Users\\\\Skander\\\\entreprenariat\\\\threejs\" commit -m \"feat\\(controls\\): WASD free-fly via PointerLockControls\")",
+      "PowerShell(npm test *)",
+      "PowerShell(npm run *)"
+    ]
+  }
+}
