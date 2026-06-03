@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createBuilding } from './building.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -31,6 +32,9 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.01;
 scene.add(ground);
+
+const building = createBuilding({ floors: 3, spotsPerFloor: 24, floorHeight: 3 });
+scene.add(building);
 
 // Resize
 window.addEventListener('resize', () => {
